@@ -1,0 +1,917 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PD Cloud Personal - Control Panel</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #00d4aa;
+            --primary-dark: #00b894;
+            --bg: #ffffff;
+            --bg-light: #f5f7fa;
+            --text: #1a1a2e;
+            --text-light: #6c757d;
+            --border: #e0e0e0;
+            --success: #00d4aa;
+            --danger: #ff6b6b;
+            --warning: #ffa502;
+            --glass: rgba(255, 255, 255, 0.95);
+            --shadow: 0 8px 32px rgba(0, 212, 170, 0.1);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: var(--bg-light);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        /* ============ LAYOUT ============ */
+        .container {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            min-height: 100vh;
+        }
+
+        /* ============ SIDEBAR ============ */
+        .sidebar {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border-right: 1px solid var(--border);
+            padding: 2rem 0;
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 250px;
+            height: 100vh;
+            overflow-y: auto;
+            box-shadow: var(--shadow);
+        }
+
+        .sidebar-brand {
+            padding: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .sidebar-brand-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .sidebar-brand-text {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-menu li {
+            margin: 0;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 0.75rem 1.5rem;
+            color: var(--text);
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-size: 14px;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar-menu a:hover {
+            background: var(--bg-light);
+            color: var(--primary);
+            border-left-color: var(--primary);
+        }
+
+        .sidebar-menu a.active {
+            background: rgba(0, 212, 170, 0.1);
+            color: var(--primary);
+            border-left-color: var(--primary);
+            font-weight: 600;
+        }
+
+        .sidebar-menu i {
+            width: 18px;
+            height: 18px;
+        }
+
+        /* ============ MAIN CONTENT ============ */
+        .main {
+            grid-column: 2;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ============ TOP BAR ============ */
+        .topbar {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: var(--shadow);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .topbar-left {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .topbar-search {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--bg-light);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.5rem 1rem;
+            width: 300px;
+        }
+
+        .topbar-search input {
+            border: none;
+            background: transparent;
+            flex: 1;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .topbar-right {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+        }
+
+        .stats-mini {
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+            font-size: 13px;
+        }
+
+        .stat-badge {
+            background: var(--bg-light);
+            padding: 0.25rem 0.75rem;
+            border-radius: 6px;
+            display: flex;
+            gap: 0.5rem;
+            align-items: center;
+        }
+
+        .stat-badge.cpu { color: var(--warning); }
+        .stat-badge.ram { color: var(--danger); }
+        .stat-badge.disk { color: var(--primary); }
+
+        /* ============ CONTENT AREA ============ */
+        .content {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        /* ============ CARDS ============ */
+        .card {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: var(--primary);
+            box-shadow: 0 12px 40px rgba(0, 212, 170, 0.15);
+            transform: translateY(-2px);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        /* ============ GRID LAYOUT ============ */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .grid-2 { grid-template-columns: repeat(2, 1fr); }
+        .grid-3 { grid-template-columns: repeat(3, 1fr); }
+        .grid-4 { grid-template-columns: repeat(4, 1fr); }
+
+        /* ============ BUTTONS ============ */
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 212, 170, 0.3);
+        }
+
+        .btn-secondary {
+            background: var(--bg-light);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            opacity: 0.9;
+        }
+
+        .btn-sm {
+            padding: 0.5rem 1rem;
+            font-size: 12px;
+        }
+
+        /* ============ STATUS BADGE ============ */
+        .badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 500;
+            display: inline-block;
+        }
+
+        .badge-success {
+            background: rgba(0, 212, 170, 0.1);
+            color: var(--primary);
+        }
+
+        .badge-danger {
+            background: rgba(255, 107, 107, 0.1);
+            color: var(--danger);
+        }
+
+        .badge-warning {
+            background: rgba(255, 165, 2, 0.1);
+            color: var(--warning);
+        }
+
+        /* ============ STAT CARD ============ */
+        .stat-card {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary);
+            margin: 0.5rem 0;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-light);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* ============ TABLE ============ */
+        .table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        .table thead {
+            background: var(--bg-light);
+            border-bottom: 2px solid var(--border);
+        }
+
+        .table th {
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text);
+        }
+
+        .table td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .table tbody tr:hover {
+            background: var(--bg-light);
+        }
+
+        /* ============ FORM ============ */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            font-size: 14px;
+            color: var(--text);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            background: white;
+            transition: all 0.3s ease;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(0, 212, 170, 0.1);
+        }
+
+        /* ============ MODAL ============ */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg);
+            border-radius: 12px;
+            padding: 2rem;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .modal-title {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            font-size: 24px;
+            cursor: pointer;
+            color: var(--text-light);
+        }
+
+        /* ============ ALERT ============ */
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            display: flex;
+            gap: 0.75rem;
+            align-items: flex-start;
+        }
+
+        .alert-success {
+            background: rgba(0, 212, 170, 0.1);
+            color: var(--primary);
+            border: 1px solid var(--primary);
+        }
+
+        .alert-danger {
+            background: rgba(255, 107, 107, 0.1);
+            color: var(--danger);
+            border: 1px solid var(--danger);
+        }
+
+        /* ============ RESPONSIVE ============ */
+        @media (max-width: 768px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s ease;
+                z-index: 999;
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main {
+                grid-column: 1;
+            }
+
+            .topbar {
+                padding: 1rem;
+            }
+
+            .topbar-search {
+                display: none;
+            }
+
+            .grid,
+            .grid-2,
+            .grid-3,
+            .grid-4 {
+                grid-template-columns: 1fr;
+            }
+
+            .topbar-right {
+                gap: 1rem;
+            }
+
+            .stats-mini {
+                display: none;
+            }
+        }
+
+        /* ============ ANIMATIONS ============ */
+        .fade-in {
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .loading {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border: 2px solid var(--border);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- SIDEBAR -->
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <div class="sidebar-brand-icon">⚡</div>
+                <div class="sidebar-brand-text">PD Cloud</div>
+            </div>
+
+            <ul class="sidebar-menu">
+                <li><a href="#dashboard" class="nav-link active" onclick="navigateTo('dashboard')">📊 Dashboard</a></li>
+                <li><a href="#projects" class="nav-link" onclick="navigateTo('projects')">📦 Projects</a></li>
+                <li><a href="#files" class="nav-link" onclick="navigateTo('files')">📁 File Manager</a></li>
+                <li><a href="#terminal" class="nav-link" onclick="navigateTo('terminal')">🖥️ Terminal</a></li>
+                <li><a href="#domains" class="nav-link" onclick="navigateTo('domains')">🌐 Domains</a></li>
+                <li><a href="#databases" class="nav-link" onclick="navigateTo('databases')">🗄️ Databases</a></li>
+                <li><a href="#backups" class="nav-link" onclick="navigateTo('backups')">💾 Backups</a></li>
+                <li><a href="#logs" class="nav-link" onclick="navigateTo('logs')">📋 Logs</a></li>
+                <li><a href="#settings" class="nav-link" onclick="navigateTo('settings')">⚙️ Settings</a></li>
+            </ul>
+        </div>
+
+        <!-- MAIN CONTENT -->
+        <div class="main">
+            <!-- TOP BAR -->
+            <div class="topbar">
+                <div class="topbar-left">
+                    <div class="topbar-search">
+                        <span>🔍</span>
+                        <input type="text" placeholder="Search projects...">
+                    </div>
+                </div>
+                <div class="topbar-right">
+                    <div class="stats-mini">
+                        <div class="stat-badge cpu">
+                            <span>CPU</span>
+                            <strong id="cpu-stat">0%</strong>
+                        </div>
+                        <div class="stat-badge ram">
+                            <span>RAM</span>
+                            <strong id="ram-stat">0%</strong>
+                        </div>
+                        <div class="stat-badge disk">
+                            <span>DISK</span>
+                            <strong id="disk-stat">0%</strong>
+                        </div>
+                    </div>
+                    <button class="btn btn-secondary btn-sm" onclick="logout()">Logout</button>
+                </div>
+            </div>
+
+            <!-- CONTENT -->
+            <div class="content" id="content">
+                <!-- Dashboard Section -->
+                <div id="dashboard-section" class="page-section">
+                    <h1 style="margin-bottom: 1.5rem;">Dashboard</h1>
+
+                    <!-- Stats Grid -->
+                    <div class="grid-4">
+                        <div class="stat-card">
+                            <div class="stat-label">CPU Usage</div>
+                            <div class="stat-number" id="dashboard-cpu">0%</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">RAM Usage</div>
+                            <div class="stat-number" id="dashboard-ram">0%</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Disk Usage</div>
+                            <div class="stat-number" id="dashboard-disk">0%</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-label">Running Projects</div>
+                            <div class="stat-number" id="dashboard-projects">0</div>
+                        </div>
+                    </div>
+
+                    <!-- Server Info -->
+                    <div class="card" style="margin-top: 1.5rem;">
+                        <div class="card-header">
+                            <div class="card-title">Server Information</div>
+                        </div>
+                        <div class="grid-2">
+                            <div>
+                                <div class="form-label">Hostname</div>
+                                <div id="hostname" style="padding: 0.75rem; background: var(--bg-light); border-radius: 8px;">-</div>
+                            </div>
+                            <div>
+                                <div class="form-label">Ubuntu Version</div>
+                                <div style="padding: 0.75rem; background: var(--bg-light); border-radius: 8px;">24.04 LTS</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Projects Section -->
+                <div id="projects-section" class="page-section" style="display: none;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                        <h1>Projects</h1>
+                        <button class="btn btn-primary" onclick="showCreateProjectModal()">+ New Project</button>
+                    </div>
+
+                    <div class="card">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Type</th>
+                                    <th>Status</th>
+                                    <th>Port</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="projects-table">
+                                <tr>
+                                    <td colspan="5" style="text-align: center; color: var(--text-light);">No projects yet</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Files Section -->
+                <div id="files-section" class="page-section" style="display: none;">
+                    <h1 style="margin-bottom: 1.5rem;">File Manager</h1>
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-title">File Manager</div>
+                            <button class="btn btn-primary btn-sm">+ Upload</button>
+                        </div>
+                        <p style="color: var(--text-light);">File manager coming soon...</p>
+                    </div>
+                </div>
+
+                <!-- Terminal Section -->
+                <div id="terminal-section" class="page-section" style="display: none;">
+                    <h1 style="margin-bottom: 1.5rem;">Web Terminal</h1>
+                    <div class="card">
+                        <div id="terminal" style="background: #1a1a2e; color: #00d4aa; padding: 1rem; border-radius: 8px; min-height: 400px; font-family: 'Courier New', monospace; overflow-y: auto;">
+                            <div>$ Welcome to PD Cloud Terminal</div>
+                            <div style="margin-top: 1rem;">Terminal integration coming soon...</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Other Sections (Placeholder) -->
+                <div id="domains-section" class="page-section" style="display: none;">
+                    <h1 style="margin-bottom: 1.5rem;">Domains</h1>
+                    <div class="card"><p>Domain management coming soon...</p></div>
+                </div>
+
+                <div id="databases-section" class="page-section" style="display: none;">
+                    <h1 style="margin-bottom: 1.5rem;">Databases</h1>
+                    <div class="card"><p>Database management coming soon...</p></div>
+                </div>
+
+                <div id="backups-section" class="page-section" style="display: none;">
+                    <h1 style="margin-bottom: 1.5rem;">Backups</h1>
+                    <div class="card"><p>Backup system coming soon...</p></div>
+                </div>
+
+                <div id="logs-section" class="page-section" style="display: none;">
+                    <h1 style="margin-bottom: 1.5rem;">Logs</h1>
+                    <div class="card"><p>Log viewer coming soon...</p></div>
+                </div>
+
+                <div id="settings-section" class="page-section" style="display: none;">
+                    <h1 style="margin-bottom: 1.5rem;">Settings</h1>
+                    <div class="card">
+                        <div class="form-group">
+                            <label class="form-label">Change Password</label>
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                                <input type="password" class="form-control" placeholder="Current Password">
+                                <input type="password" class="form-control" placeholder="New Password">
+                            </div>
+                            <button class="btn btn-primary" style="margin-top: 1rem;">Update Password</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CREATE PROJECT MODAL -->
+    <div class="modal" id="createProjectModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-title">Create New Project</div>
+                <button class="modal-close" onclick="closeModal('createProjectModal')">&times;</button>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Project Name</label>
+                <input type="text" class="form-control" id="projectName" placeholder="My Awesome App">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Project Type</label>
+                <select class="form-control" id="projectType">
+                    <option value="nodejs">Node.js</option>
+                    <option value="python">Python</option>
+                    <option value="php">PHP</option>
+                    <option value="static">Static HTML</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Port</label>
+                <input type="number" class="form-control" id="projectPort" placeholder="3000">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Description</label>
+                <input type="text" class="form-control" id="projectDesc" placeholder="Project description...">
+            </div>
+            <div style="display: flex; gap: 1rem;">
+                <button class="btn btn-primary" onclick="createProject()">Create</button>
+                <button class="btn btn-secondary" onclick="closeModal('createProjectModal')">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let authToken = localStorage.getItem('authToken');
+        const API_BASE = 'http://localhost:8000/api';
+
+        // ============ AUTHENTICATION ============
+        if (!authToken) {
+            window.location.href = '/login.html';
+        }
+
+        // ============ NAVIGATION ============
+        function navigateTo(page) {
+            // Hide all sections
+            document.querySelectorAll('.page-section').forEach(el => el.style.display = 'none');
+            
+            // Show selected section
+            document.getElementById(page + '-section').style.display = 'block';
+            
+            // Update active nav link
+            document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
+            event.target.classList.add('active');
+
+            // Load data for section
+            if (page === 'projects') loadProjects();
+        }
+
+        // ============ API CALLS ============
+        async function apiCall(endpoint, method = 'GET', data = null) {
+            const options = {
+                method,
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${authToken}`
+                }
+            };
+            if (data) options.body = JSON.stringify(data);
+
+            try {
+                const response = await fetch(API_BASE + endpoint, options);
+                if (response.status === 401) {
+                    logout();
+                    return null;
+                }
+                return await response.json();
+            } catch (error) {
+                console.error('API Error:', error);
+                return null;
+            }
+        }
+
+        // ============ DASHBOARD ============
+        async function loadDashboard() {
+            const stats = await apiCall('/dashboard/stats');
+            if (stats) {
+                document.getElementById('dashboard-cpu').innerText = Math.round(stats.cpu_percent) + '%';
+                document.getElementById('dashboard-ram').innerText = Math.round(stats.ram_percent) + '%';
+                document.getElementById('dashboard-disk').innerText = Math.round(stats.disk_percent) + '%';
+                document.getElementById('dashboard-projects').innerText = stats.projects_running;
+                document.getElementById('hostname').innerText = stats.hostname;
+                
+                // Update topbar stats
+                document.getElementById('cpu-stat').innerText = Math.round(stats.cpu_percent) + '%';
+                document.getElementById('ram-stat').innerText = Math.round(stats.ram_percent) + '%';
+                document.getElementById('disk-stat').innerText = Math.round(stats.disk_percent) + '%';
+            }
+        }
+
+        // ============ PROJECTS ============
+        async function loadProjects() {
+            const projects = await apiCall('/projects');
+            const tbody = document.getElementById('projects-table');
+            
+            if (!projects || projects.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: var(--text-light);">No projects yet</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = projects.map(p => `
+                <tr>
+                    <td>${p.name}</td>
+                    <td>${p.project_type}</td>
+                    <td><span class="badge badge-${p.status === 'running' ? 'success' : 'danger'}">${p.status}</span></td>
+                    <td>${p.port}</td>
+                    <td>
+                        <button class="btn btn-sm btn-primary" onclick="startProject(${p.id})">Start</button>
+                        <button class="btn btn-sm btn-danger" onclick="stopProject(${p.id})">Stop</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        async function createProject() {
+            const data = {
+                name: document.getElementById('projectName').value,
+                project_type: document.getElementById('projectType').value,
+                description: document.getElementById('projectDesc').value,
+                port: parseInt(document.getElementById('projectPort').value)
+            };
+
+            const result = await apiCall('/projects', 'POST', data);
+            if (result) {
+                closeModal('createProjectModal');
+                loadProjects();
+                alert('Project created successfully!');
+            }
+        }
+
+        async function startProject(id) {
+            const result = await apiCall(`/projects/${id}/start`, 'POST');
+            if (result) {
+                loadProjects();
+            }
+        }
+
+        async function stopProject(id) {
+            const result = await apiCall(`/projects/${id}/stop`, 'POST');
+            if (result) {
+                loadProjects();
+            }
+        }
+
+        // ============ MODAL ============
+        function showCreateProjectModal() {
+            document.getElementById('createProjectModal').classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        // ============ LOGOUT ============
+        function logout() {
+            localStorage.removeItem('authToken');
+            window.location.href = '/login.html';
+        }
+
+        // ============ INIT ============
+        loadDashboard();
+        setInterval(loadDashboard, 5000);  // Refresh every 5 seconds
+    </script>
+</body>
+</html>

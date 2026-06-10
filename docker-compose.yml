@@ -1,0 +1,58 @@
+version: '3.8'
+
+services:
+  # FastAPI Backend
+  pdcloud-api:
+    build:
+      context: .
+      dockerfile: Dockerfile.backend
+    container_name: pdcloud-api
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./:/app
+      - /var/run/docker.sock:/var/run/docker.sock
+      - pdcloud-data:/data
+    environment:
+      - SECRET_KEY=${SECRET_KEY:-your-super-secret-key-change-this}
+      - DATABASE_URL=sqlite:////data/pdcloud.db
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped
+    networks:
+      - pdcloud-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+
+  # Nginx Frontend & Reverse Proxy
+  pdcloud-nginx:
+    image: nginx:latest
+    container_name: pdcloud-nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ./html:/usr/share/nginx/html:ro
+      - ./ssl:/etc/nginx/ssl:ro
+    depends_on:
+      - pdcloud-api
+    restart: unless-stopped
+    networks:
+      - pdcloud-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+networks:
+  pdcloud-network:
+    driver: bridge
+
+volumes:
+  pdcloud-data:
+    driver: local
